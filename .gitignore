@@ -1,9 +1,22 @@
+# Visual Studio
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Build files
+[Bb]in/
+[Oo]bj/
+x64/
+x86/
+Debug/
+Release/
+
+# CMake
 build/
 cmake-build-*/
-*.o
-*.a
-*.so
-*.exebuild/
-*.o
-build/
-*.o
+
+# Temporary files
+*.log
+*.tmp

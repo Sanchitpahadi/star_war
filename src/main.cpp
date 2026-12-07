@@ -6,9 +6,9 @@
 const unsigned int INSTANCE_COUNT = 140;
 
 int main() {
-    Window window(800, 600, "Engine");
+    Window window(800, 600, "small tests huhu");
 
-    Shader shader("shader.vs", "shader.fs");
+    Shader shader("shader/shader.vs", "shader/shader.fs");
 
     std::vector<float> rectVertices =
         {
