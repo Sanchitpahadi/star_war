@@ -8,7 +8,7 @@ const unsigned int INSTANCE_COUNT = 1040;
 int main() {
     Window window(800, 600, "Engine");
 
-    Shader shader("shader.vs", "shader.fs");
+    Shader shader("shader/shader.vs", "shader/shader.fs");
 
     std::vector<float> rectVertices =
         {

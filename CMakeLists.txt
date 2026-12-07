@@ -1,16 +1,43 @@
-cmake_minimum_required(VERSION 3.10)
-project(Game)
+cmake_minimum_required(VERSION 3.16)
+
+project(Game LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-include_directories(
-    ${CMAKE_SOURCE_DIR}/dev
-    ${CMAKE_SOURCE_DIR}/src/include
+# Find OpenGL
+find_package(OpenGL REQUIRED)
+
+# Find GLFW headers and library
+find_path(GLFW_INCLUDE_DIR
+    NAMES GLFW/glfw3.h
+    PATHS
+        "${CMAKE_SOURCE_DIR}/dev"
+    NO_DEFAULT_PATH
 )
 
+find_library(GLFW_LIBRARY
+    NAMES glfw3 glfw
+    PATHS
+        "${CMAKE_SOURCE_DIR}/dev/lib"
+        "${CMAKE_SOURCE_DIR}/dev/lib-vc2026"
+    NO_DEFAULT_PATH
+)
 
-set(SOURCES
+if(NOT GLFW_INCLUDE_DIR OR NOT GLFW_LIBRARY)
+    message(FATAL_ERROR "GLFW headers or library not found. Check your dev folder.")
+endif()
+
+# Create GLFW imported target
+add_library(glfw UNKNOWN IMPORTED)
+
+set_target_properties(glfw PROPERTIES
+    IMPORTED_LOCATION "${GLFW_LIBRARY}"
+    INTERFACE_INCLUDE_DIRECTORIES "${GLFW_INCLUDE_DIR}"
+)
+
+# Your executable
+add_executable(Game
     src/glad.c
     src/main.cpp
     src/Texture.cpp
@@ -23,34 +50,32 @@ set(SOURCES
     src/Mesh.cpp
 )
 
-add_executable(cpp ${SOURCES})
 
-find_package(OpenGL REQUIRED)
-find_package(glfw3 REQUIRED)
+# Include directories
+target_include_directories(Game PRIVATE
+    "${CMAKE_SOURCE_DIR}/dev"
+    "${CMAKE_SOURCE_DIR}/dev/Glad"
+    "${CMAKE_SOURCE_DIR}/dev/include"
+)
 
-target_link_libraries(cpp
+# Link dependencies
+target_link_libraries(Game PRIVATE
     OpenGL::GL
     glfw
-    dl
 )
 
-
-file(GLOB SHADER_FILES
-    "${CMAKE_SOURCE_DIR}/src/shader/*.vs"
-    "${CMAKE_SOURCE_DIR}/src/shader/*.fs"
-)
-
-foreach(SHADER ${SHADER_FILES})
-    add_custom_command(TARGET cpp POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E copy
-        ${SHADER}
-        $<TARGET_FILE_DIR:cpp>
-    )
-endforeach()
-
-
-add_custom_command(TARGET cpp POST_BUILD
+# Copy shader and texture folders beside the executable
+add_custom_command(TARGET Game POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory
-    ${CMAKE_SOURCE_DIR}/src/texture
-    $<TARGET_FILE_DIR:cpp>/texture
+        "${CMAKE_SOURCE_DIR}/src/shader"
+        "$<TARGET_FILE_DIR:Game>/shader"
+
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+        "${CMAKE_SOURCE_DIR}/src/texture"
+        "$<TARGET_FILE_DIR:Game>/texture"
+)
+
+# Set Visual Studio working directory
+set_property(TARGET Game PROPERTY
+    VS_DEBUGGER_WORKING_DIRECTORY "$<TARGET_FILE_DIR:Game>"
 )
